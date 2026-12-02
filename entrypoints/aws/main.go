@@ -112,12 +112,6 @@ func main() {
 			if deploymentRunnerLive {
 				stackScaler.CheckMachineStart()
 			}
-			//no machine and none starting - apply the requested machine size; blocks so nothing
-			//scales up meanwhile. The template's DesiredCapacity "0" is applied again by any stack
-			//update that touches the group, so updating while a machine is starting would cancel it.
-			if stackScaler.MaybeApply(deploymentRunnerLive || hasInstances) {
-				continue
-			}
 			//check jobs count
 			pendingJobsCount, runnerOnTimeoutSeconds, err := c.GetPendingJobsCount()
 			if err != nil {
@@ -135,6 +129,14 @@ func main() {
 				}
 			} else {
 				if noPendingJobs {
+					//idle: no machine wanted and none left - apply the requested machine size first.
+					//It blocks until the stack update ends, so a job arriving meanwhile waits; the
+					//template's DesiredCapacity "0" is only applied again while the count is 0 anyway.
+					//It goes before the upgrades: the controller's self-update can restart it, which
+					//must not happen mid-update. The upgrades run on the next pass.
+					if stackScaler.MaybeApply(hasInstances) {
+						continue
+					}
 					//no pending jobs - upgrade deployment runner to upgraded image
 					runnerDockerImage, err = utils.UpgradeDeploymentRunner(utils.RunnerTaskDefinitionConfig{
 						Service:              service,
