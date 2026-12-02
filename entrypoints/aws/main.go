@@ -78,6 +78,14 @@ func main() {
 	}
 	//}
 
+	stackScaler := common.NewStackScaler(region, osStr, cpuStr, organizationId)
+	stackScaler.Discover()
+	go func() {
+		for range time.Tick(common.StackDiscoveryInterval) {
+			stackScaler.Discover()
+		}
+	}()
+
 	client.Connect(service, organizationId, token, clientCertPem, clientKeyPem, dockerImage, region, awsAccountID,
 		false)
 	c := client.Get()
@@ -96,9 +104,16 @@ func main() {
 		case <-shutdownSignal:
 			shutdown = true
 		default:
-			deploymentRunnerLive, err := common.IsDeploymentRunnerLive(region, osStr, cpuStr, organizationId)
+			deploymentRunnerLive, hasInstances, err := common.GetDeploymentRunnerAsgState(region, osStr, cpuStr, organizationId)
 			if err != nil {
 				time.Sleep(10 * time.Second)
+				continue
+			}
+			if deploymentRunnerLive {
+				stackScaler.CheckMachineStart()
+			}
+			//no machine - apply the requested machine size; blocks so nothing scales up meanwhile
+			if stackScaler.MaybeApply(hasInstances) {
 				continue
 			}
 			//check jobs count
