@@ -112,8 +112,10 @@ func main() {
 			if deploymentRunnerLive {
 				stackScaler.CheckMachineStart()
 			}
-			//no machine - apply the requested machine size; blocks so nothing scales up meanwhile
-			if stackScaler.MaybeApply(hasInstances) {
+			//no machine and none starting - apply the requested machine size; blocks so nothing
+			//scales up meanwhile. The template's DesiredCapacity "0" is applied again by any stack
+			//update that touches the group, so updating while a machine is starting would cancel it.
+			if stackScaler.MaybeApply(deploymentRunnerLive || hasInstances) {
 				continue
 			}
 			//check jobs count
