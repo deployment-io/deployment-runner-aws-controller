@@ -78,6 +78,14 @@ func main() {
 	}
 	//}
 
+	stackScaler := common.NewStackScaler(region, osStr, cpuStr, organizationId)
+	stackScaler.Discover()
+	go func() {
+		for range time.Tick(common.StackDiscoveryInterval) {
+			stackScaler.Discover()
+		}
+	}()
+
 	client.Connect(service, organizationId, token, clientCertPem, clientKeyPem, dockerImage, region, awsAccountID,
 		false)
 	c := client.Get()
@@ -96,10 +104,13 @@ func main() {
 		case <-shutdownSignal:
 			shutdown = true
 		default:
-			deploymentRunnerLive, err := common.IsDeploymentRunnerLive(region, osStr, cpuStr, organizationId)
+			deploymentRunnerLive, hasInstances, err := common.GetDeploymentRunnerAsgState(region, osStr, cpuStr, organizationId)
 			if err != nil {
 				time.Sleep(10 * time.Second)
 				continue
+			}
+			if deploymentRunnerLive {
+				stackScaler.CheckMachineStart()
 			}
 			//check jobs count
 			pendingJobsCount, runnerOnTimeoutSeconds, err := c.GetPendingJobsCount()
@@ -118,6 +129,14 @@ func main() {
 				}
 			} else {
 				if noPendingJobs {
+					//idle: no machine wanted and none left - apply the requested machine size first.
+					//It blocks until the stack update ends, so a job arriving meanwhile waits; the
+					//template's DesiredCapacity "0" is only applied again while the count is 0 anyway.
+					//It goes before the upgrades: the controller's self-update can restart it, which
+					//must not happen mid-update. The upgrades run on the next pass.
+					if stackScaler.MaybeApply(hasInstances) {
+						continue
+					}
 					//no pending jobs - upgrade deployment runner to upgraded image
 					runnerDockerImage, err = utils.UpgradeDeploymentRunner(utils.RunnerTaskDefinitionConfig{
 						Service:              service,

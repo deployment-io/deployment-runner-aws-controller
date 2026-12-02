@@ -11,7 +11,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/autoscaling v1.40.5
 	github.com/aws/aws-sdk-go-v2/service/ecs v1.41.7
 	github.com/aws/aws-sdk-go-v2/service/sts v1.28.6
-	github.com/deployment-io/deployment-runner-kit v0.0.0-20261024103631-16f356ef30fe
+	github.com/deployment-io/deployment-runner-kit v0.0.0-20261202121453-4793ca5dd8da
 	github.com/joho/godotenv v1.5.1
 )
 
@@ -24,6 +24,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/internal/ini v1.8.0 // indirect
 	github.com/aws/aws-sdk-go-v2/internal/v4a v1.4.22 // indirect
 	github.com/aws/aws-sdk-go-v2/service/acm v1.25.4 // indirect
+	github.com/aws/aws-sdk-go-v2/service/cloudformation v1.60.0 // indirect
 	github.com/aws/aws-sdk-go-v2/service/cloudfront v1.36.0 // indirect
 	github.com/aws/aws-sdk-go-v2/service/cloudwatch v1.38.6 // indirect
 	github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs v1.65.0 // indirect
