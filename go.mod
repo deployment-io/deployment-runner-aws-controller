@@ -9,9 +9,11 @@ require (
 	github.com/aws/aws-sdk-go-v2 v1.43.3
 	github.com/aws/aws-sdk-go-v2/config v1.27.11
 	github.com/aws/aws-sdk-go-v2/service/autoscaling v1.40.5
+	github.com/aws/aws-sdk-go-v2/service/cloudformation v1.60.0
 	github.com/aws/aws-sdk-go-v2/service/ecs v1.41.7
 	github.com/aws/aws-sdk-go-v2/service/sts v1.28.6
-	github.com/deployment-io/deployment-runner-kit v0.0.0-20261202121453-4793ca5dd8da
+	github.com/aws/smithy-go v1.27.6
+	github.com/deployment-io/deployment-runner-kit v0.0.0-20261203081931-3abf25a2a49c
 	github.com/joho/godotenv v1.5.1
 )
 
@@ -24,7 +26,6 @@ require (
 	github.com/aws/aws-sdk-go-v2/internal/ini v1.8.0 // indirect
 	github.com/aws/aws-sdk-go-v2/internal/v4a v1.4.22 // indirect
 	github.com/aws/aws-sdk-go-v2/service/acm v1.25.4 // indirect
-	github.com/aws/aws-sdk-go-v2/service/cloudformation v1.60.0 // indirect
 	github.com/aws/aws-sdk-go-v2/service/cloudfront v1.36.0 // indirect
 	github.com/aws/aws-sdk-go-v2/service/cloudwatch v1.38.6 // indirect
 	github.com/aws/aws-sdk-go-v2/service/cloudwatchlogs v1.65.0 // indirect
@@ -42,7 +43,6 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/servicediscovery v1.31.1 // indirect
 	github.com/aws/aws-sdk-go-v2/service/sso v1.20.5 // indirect
 	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.23.4 // indirect
-	github.com/aws/smithy-go v1.27.6 // indirect
 	github.com/jmespath/go-jmespath v0.4.0 // indirect
 	go.mongodb.org/mongo-driver v1.17.10 // indirect
 )
